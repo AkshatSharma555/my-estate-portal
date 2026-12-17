@@ -5,8 +5,14 @@ backend/node_modules/
 
 # Environment Variables (SECRET FILES)
 .env
+.env.*
 frontend/.env
+frontend/.env.*
 backend/.env
+backend/.env.*
+!.env.example
+!frontend/.env.example
+!backend/.env.example
 
 # Temporary files (for backend uploads)
 backend/public/temp/
@@ -15,6 +21,11 @@ backend/public/temp/
 dist/
 frontend/dist/
 backend/dist/
+
+# Test coverage / reports
+coverage/
+frontend/coverage/
+backend/coverage/
 
 # OS-specific files
 .DS_Store

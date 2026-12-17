@@ -1,11 +1,13 @@
 // src/controllers/admin.controller.js
 import { Admin } from "../models/admin.model.js";
+import { getConfig } from "../config/index.js";
 
 const registerAdmin = async (req, res) => {
     const { username, password, secretKey } = req.body;
+    const expectedSecret = getConfig().ADMIN_REGISTRATION_SECRET || process.env.ADMIN_REGISTRATION_SECRET;
 
     // Secret Key ko check karo
-    if (secretKey !== process.env.ADMIN_REGISTRATION_SECRET) {
+    if (!expectedSecret || secretKey !== expectedSecret) {
         return res.status(403).json({ message: "Invalid secret key. Admin registration not allowed." });
     }
 

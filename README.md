@@ -108,7 +108,7 @@ Follow these instructions to set up and run the project on your local machine fo
 ### Prerequisites
 Before you begin, ensure you have the following software installed on your system:
 
-- **Node.js**: Version 18.x or higher. [Download here](https://nodejs.org/)
+- **Node.js**: Version **22 LTS** (`>=22.12.0`, see `.nvmrc`). [Download here](https://nodejs.org/)
 - **Git**: Required for cloning the repository. [Download here](https://git-scm.com/)
 
 ---
@@ -224,26 +224,29 @@ npm install
 </ol>
 
 <h2 style="color:#1F2933;">10. Create the Backend Environment File (.env)</h2>
-<p style="color:#555;">In the <code>backend</code> directory, create a new file named <code>.env</code> and copy the following content. Replace all placeholder values (<code>YOUR_...</code>) with the credentials from MongoDB Atlas and Cloudinary:</p>
+<p style="color:#555;">In the <code>backend</code> directory, copy <code>backend/.env.example</code> to <code>backend/.env</code> (and similarly copy <code>frontend/.env.example</code> to <code>frontend/.env</code>). Replace all placeholder values with your real credentials and freshly generated strong secrets (never commit <code>.env</code> files or reuse example secrets in production):</p>
 
-```
+```env
+NODE_ENV=development
 PORT=8000
 
-# MongoDB Atlas connection string
-MONGO_URI=YOUR_MONGODB_ATLAS_CONNECTION_STRING
+# MongoDB connection string (Atlas or local)
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster-host>/?retryWrites=true&w=majority
+# Default is jmm_homes for backward compatibility; use akshat_estates for a fresh dev DB
+DB_NAME=jmm_homes
 
-# JWT configuration
-ACCESS_TOKEN_SECRET=jmmhomesloginsupersecretkey (you can create yours)
+# JWT configuration (generate with: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))")
+ACCESS_TOKEN_SECRET=<replace-with-strong-random-jwt-secret>
 ACCESS_TOKEN_EXPIRY=1d
 
-ADMIN_REGISTRATION_SECRET=AKSHAT-IS-THE-BEST-SECRET-2025  (you can create yours)
+ADMIN_REGISTRATION_SECRET=<replace-with-strong-admin-registration-secret>
 
 # Cloudinary credentials
-CLOUDINARY_CLOUD_NAME=YOUR_CLOUDINARY_CLOUD_NAME
-CLOUDINARY_API_KEY=YOUR_CLOUDINARY_API_KEY
-CLOUDINARY_API_SECRET=YOUR_CLOUDINARY_API_SECRET
+CLOUDINARY_CLOUD_NAME=<your-cloudinary-cloud-name>
+CLOUDINARY_API_KEY=<your-cloudinary-api-key>
+CLOUDINARY_API_SECRET=<your-cloudinary-api-secret>
 
-# Frontend URL for CORS
+# Frontend URL(s) for CORS (comma-separated for multiple origins)
 CORS_ORIGIN=http://localhost:5173
 ```
 
