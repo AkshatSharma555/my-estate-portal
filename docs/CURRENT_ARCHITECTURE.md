@@ -1,37 +1,45 @@
-# Current Architecture (Baseline — Batch 00)
+# Current Architecture (Updated — Batch 01A)
 
 ## 1. Repository Layout
 
 ```text
 my-estate-portal/
-├── .gitignore
+├── .gitignore                (protects .env / .env.* while allowing .env.example)
+├── .nvmrc                    (Node 22 LTS)
 ├── README.md
+├── docs/                     (persistent architecture, audit, test, and setup docs)
 ├── backend/
 │   ├── .env                  (gitignored)
-│   ├── package.json
+│   ├── .env.example
+│   ├── package.json          (Node >=22.12.0, Vitest, Supertest, MongoMemoryServer)
 │   ├── package-lock.json
-│   ├── public/.gitkeep       (note: public/temp/ does not exist locally)
+│   ├── vitest.config.js      (NODE_ENV=test, MONGOMS_VERSION=7.0.14)
+│   ├── public/.gitkeep       (note: public/temp/ still absent until Batch 01C)
+│   ├── tests/                (config.test.js, app.test.js)
 │   └── src/
-│       ├── index.js          (DB connect + HTTP listen)
-│       ├── app.js            (Express app, CORS, body parsers, routes)
-│       ├── config/index.js   (dotenv load + config export)
-│       ├── db/index.js       (Mongoose connection)
-│       ├── models/           (Admin, Project, Inquiry)
+│       ├── index.js          (validated startup, DB connect, SIGINT/SIGTERM shutdown)
+│       ├── app.js            (createApp() factory + /health & /health/ready + v1 routers)
+│       ├── config/index.js   (CWD-independent dotenv, loadConfig/getConfig validation)
+│       ├── db/index.js       (resolveMongoConnection, classifyMongoError, connectDB/disconnectDB)
+│       ├── models/           (Admin [Mongoose 9 pre-save], Project, Inquiry)
 │       ├── routes/           (admin, project, inquiry routers)
 │       ├── controllers/      (admin, project, inquiry handlers)
 │       ├── middlewares/      (auth.middleware.js, multer.middleware.js)
 │       └── utils/            (cloudinary.js)
 └── frontend/
     ├── .env                  (gitignored)
+    ├── .env.example
     ├── index.html
-    ├── package.json
+    ├── package.json          (Node >=22.12.0, Vitest, RTL, jsdom)
     ├── package-lock.json
     ├── tailwind.config.js
     ├── postcss.config.js
-    ├── vite.config.js
+    ├── vite.config.js        (Vite + Vitest jsdom config)
     ├── eslint.config.js
     ├── public/logo.svg
     └── src/
+        ├── test/setup.js     (Vitest DOM/GSAP/canvas setup)
+        ├── __tests__/        (api.test.js, themeAndAuth.test.jsx, appRoutes.test.jsx)
         ├── main.jsx          (AuthProvider > ThemeProvider > BrowserRouter > App)
         ├── App.jsx           (Route tree + AnimatePresence + BackToTopButton)
         ├── index.css         (Tailwind directives + body gradients + scrollbar)
@@ -48,11 +56,11 @@ my-estate-portal/
 
 ## 2. Backend Architecture (`backend/src/`)
 
-### Entry & Bootstrap
-- `src/config/index.js`: Resolves `../../.env` via `fileURLToPath` and exports `PORT`, `MONGO_URI`, `CLOUDINARY_*`, `CORS_ORIGIN`, `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY`. (Note: `ADMIN_REGISTRATION_SECRET` is omitted from `config` and read directly via `process.env` in `admin.controller.js`.)
-- `src/db/index.js`: Connects via `mongoose.connect(\`${config.MONGO_URI}/jmm_homes\`)`. Calls `process.exit(1)` on error.
-- `src/app.js`: Redundantly runs `dotenv.config({ path: '../.env' })`. Configures `cors({ origin: config.CORS_ORIGIN || "http://localhost:5173", credentials: true })`, `express.json({ limit: "16kb" })`, `express.urlencoded({ extended: true, limit: "16kb" })`, `express.static("public")`. Mounts three v1 routers. No health check endpoint, no 404 handler, and no centralized error-handling middleware.
-- `src/index.js`: Calls `connectDB()`, then `app.listen(PORT)` and attaches `app.on("error")`.
+### Entry & Bootstrap (Updated in Batch 01A)
+- `src/config/index.js`: Loads `backend/.env` independent of CWD (skipped automatically when `NODE_ENV=test`), validates required/typed env vars via `loadConfig()`, supports comma-separated `CORS_ORIGIN`, `DB_NAME` (default `jmm_homes`), and throws sanitized `ConfigValidationError` (never prints secret values).
+- `src/db/index.js`: Exports `resolveMongoConnection(mongoUri, dbName)` (preserves URI query strings and allows configurable `DB_NAME`), `classifyMongoError()`, `connectDB()`, `disconnectDB()`, and `getDatabaseState()`. Does not call `process.exit(1)` inside `connectDB()`.
+- `src/app.js`: Exports `createApp(options)` without DB/server side effects, adds `GET /api/v1/health` (liveness) and `GET /api/v1/health/ready` (DB readiness `200`/`503`), and mounts the three v1 routers. (Centralized 404/error middleware remains scheduled for Batch 01B.)
+- `src/index.js`: Calls `loadConfig()`, `connectDB()`, starts HTTP server, and handles `SIGINT`/`SIGTERM` graceful shutdown.
 
 ### Database Models (`src/models/`)
 | Model | File | Fields | Constraints / Hooks |

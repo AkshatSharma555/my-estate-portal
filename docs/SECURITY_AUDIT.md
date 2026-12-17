@@ -1,17 +1,23 @@
-# Security Audit (Baseline — Batch 00)
+# Security Audit (Updated — Batch 01A)
 
-This audit covers code-level security findings across `backend/` and `frontend/`, plus dependency vulnerabilities (`npm audit`). No intrusive security testing was performed against the live production deployment.
+This audit covers code-level security findings across `backend/` and `frontend/`, plus dependency vulnerabilities (`npm audit`).
+
+> **Batch 01A Remediations Completed:**
+> - **SEC-03 (Resolved):** Backend & frontend `npm audit` vulnerabilities reduced to **0** (`mongoose` `^9.13.6` + `npm audit fix` + unused `react-before-after-slider-component` removed).
+> - **SEC-10 / SEC-16 (Resolved):** Example secrets removed from `README.md`; `backend/.env.example` & `frontend/.env.example` added; `.gitignore` hardened for `.env.*`.
+> - **SEC-14 (Resolved):** Redundant `dotenv` call in `app.js` removed; `config/index.js` validates env without secret leakage; `db/index.js` safely parses URI paths/queries and supports `DB_NAME`; `admin.controller.js` fails closed if `ADMIN_REGISTRATION_SECRET` is unset.
+> - **Remaining Critical/High Items:** `SEC-01` (admin registration lockout), `SEC-04`–`SEC-08` (scheduled for **Batch 01B**), and `SEC-02`/`SEC-09` (scheduled for **Batch 01C**).
 
 ---
 
-## Summary by Severity
+## Summary by Severity (Post-Batch 01A Remaining)
 
-| Severity | Count | Key Themes |
-| :--- | :---: | :--- |
-| **Critical** | 3 | Unlimited admin registration bypass (only protected by shared secret), missing upload validation/limits + path traversal filename risk, critical dependency vulnerabilities (`mongoose`/`mongodb`, `proxy-addr`, `swiper`, `cross-spawn`) |
-| **High** | 7 | No rate limiting / brute-force protection on auth & inquiries, JWT stored in `localStorage`, missing `newPassword` validation + `validateBeforeSave: false`, unvalidated Mongo ObjectId / unhandled Express errors, Cloudinary asset orphan/leakage on delete & partial upload, weak CORS / missing security headers (`helmet`), dependency CVEs (`multer`, `axios`, `react-router`, `body-parser`) |
-| **Medium** | 5 | Public README leaks example secrets, unsafe HTTP Cloudinary URLs (`url` vs `secure_url`), DNS MX lookup DoS vector in inquiry schema, `admin` auth state / `401` logout bug + lack of token expiry check on client, `dotenv` misconfiguration & DB name coupling |
-| **Low** | 3 | Verbose error messages / stack exposure risk, missing `.env.example`, unused packages increasing attack surface |
+| Severity | Remaining | Resolved in 01A | Key Remaining Themes |
+| :--- | :---: | :---: | :--- |
+| **Critical** | 2 | 1 (`SEC-03`) | Unlimited admin registration (`SEC-01`), unrestricted Multer uploads (`SEC-02`) |
+| **High** | 6 | 1 (dep CVEs) | Missing rate limits (`SEC-04`), `localStorage` JWT (`SEC-05`), password validation (`SEC-06`), missing central error/ObjectId validation (`SEC-07`), missing `helmet` (`SEC-08`), Cloudinary orphan cleanup (`SEC-09`) |
+| **Medium** | 2 | 3 (`SEC-10`, `SEC-14`, `SEC-16` partial) | HTTP Cloudinary URLs (`SEC-11`), inquiry email regex + DNS MX (`SEC-12`), `AuthContext` `401` refresh race (`SEC-13`) |
+| **Low** | 2 | 1 (`SEC-16`) | Verbose error messages (`SEC-15`), remaining unused UI files (`ProfileCard.jsx`, `sahil.png`, etc. -> Batch 02) |
 
 ---
 

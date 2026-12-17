@@ -19,19 +19,19 @@ This dependency-aware roadmap sequences the upgrade from the Batch 00 baseline i
 
 ---
 
-## Batch 01 — Core Stabilization, Security & Testing Foundation
-- **Objectives:** Fix critical/high security gaps, repair broken core flows, complete basic Project/Inquiry CRUD, fix ESLint errors, and establish automated frontend + backend test suites.
-- **Implementation Scope:**
-  - Backend: Add centralized error handler & 404 handler (`app.js`), health check (`/api/v1/health`), `helmet`, `express-rate-limit`, `zod` request/ObjectId validation; fix `multer` (file type allowlist, size/count limits, UUID filenames, auto-create temp dir); fix `createProject` (`coverImage?.[0]`, `secure_url`, upload order & rollback); add `PUT/PATCH /api/v1/projects/:projectId` and `deleteFromCloudinary`; add `PATCH /api/v1/inquiries/:inquiryId/status` (using `isRead`/status); lock down `/admins/register` after first admin + add `GET /admins/me` + password policy; fix `dotenv` + configurable `DB_NAME`; update `README.md` example secrets & add `.env.example`.
-  - Frontend: Fix `AuthContext` refresh `401` logout race condition (Axios interceptor + `/admins/me`); fix 19 ESLint errors + 1 warning; add dedicated `*` 404 page; wire Project Edit & Inquiry Read/Status toggle in Admin Dashboard; remove artificial `1500ms` delay & add empty/error states on `ProjectsPage` / `ProjectDetailPage`; controlled `npm audit fix` (never `--force`) verified by tests.
-  - Testing: Set up backend tests (Node test runner or Vitest + Supertest + `mongodb-memory-server` with mocked Cloudinary) and frontend tests (Vitest + React Testing Library).
-- **Dependencies:** Batch 00 approved; working local/Atlas MongoDB URI for integration verification (or `mongodb-memory-server` for tests).
-- **Expected Affected Modules:** `backend/src/**`, `frontend/src/context/**`, `frontend/src/services/**`, `frontend/src/pages/**`, `frontend/src/components/admin/**`, `README.md`, `*.env.example`.
-- **Security Considerations:** Lock down admin registration, enforce upload validation & limits, fix `validateBeforeSave: false`, sanitize inputs, add rate limiting & headers, remove example secrets from README.
-- **Testing Requirements:** Backend API unit/integration tests for auth, projects CRUD, inquiries CRUD, upload validation; frontend component/auth tests; `npm run lint` (0 errors); `npm run build` pass; browser verification of CRUD + auth refresh.
-- **Acceptance Criteria:** All Batch 01 tests pass; ESLint 0 errors; zero regression in existing flows; Cloudinary cleanup verified on project delete.
-- **Suggested Branch Name:** `feat/batch-01-core-stabilization-security`
-- **Definition of Done:** Diff reviewed, tests & build green, browser checks passed at 1440/768/390px, `docs/` updated, PR opened.
+## Batch 01 — Core Stabilization, Security & Testing Foundation (Sub-Batches 01A–01E)
+
+- **01A — Runtime, Database Configuration, Dependencies & Testing Foundation (Completed):**
+  - Centralized validated config (`backend/src/config/index.js`), URI query-safe `DB_NAME` resolution & error classification (`backend/src/db/index.js`), `createApp()` separation + `/api/v1/health` & `/api/v1/health/ready`, graceful shutdown (`index.js`), `.nvmrc` (`22` LTS), `.env.example` files, sanitized `README.md`, `0` npm vulnerabilities across backend & frontend (Mongoose 9 + `npm audit fix`), and Vitest suites (15 backend / 9 frontend passing).
+  - Branch: `fix/batch-01a-runtime-foundation`.
+- **01B — Authentication & API Security (Next):**
+  - Lock down `/admins/register` after first admin, `timingSafeEqual` secret comparison, `GET /admins/me`, password complexity & `changeCurrentPassword` validation, `helmet`, `express-rate-limit`, `zod` validation + ObjectId checks, centralized 404 & error middleware, and `AuthContext` refresh `401` race fix.
+- **01C — Project CRUD, Uploads & Cloudinary Lifecycle:**
+  - Harden `multer` (allowlist, size/count limits, UUID filenames, temp dir creation), fix `createProject` (`coverImage?.[0]`, `secure_url`, upload order & rollback), implement `PUT/PATCH /api/v1/projects/:projectId` and `deleteFromCloudinary`.
+- **01D — Inquiry Management & Frontend Stabilization:**
+  - Implement `PATCH /api/v1/inquiries/:inquiryId/status` (`isRead`/status), modernize inquiry email validation, add dedicated `*` 404 route, fix mobile navbar overflow (`390px`), remove artificial `1500ms` delay, add empty/error states, fix 19 ESLint errors + 1 warning, and add `vercel.json` SPA rewrite.
+- **01E — Full Regression Testing & Stabilization Sign-off:**
+  - Full automated + browser E2E regression pass across desktop/tablet/mobile and stabilization PR sign-off.
 
 ---
 
